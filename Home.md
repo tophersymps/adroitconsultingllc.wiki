@@ -4,7 +4,9 @@ Welcome to the engineering wiki for the **Adroit Consulting site**, the live con
 codebase that deploys [adroit.io](https://adroit.io) (repository
 `tophersymps/adroitconsultingllc`). This is a single Next.js (App Router) application
 built on two sources of truth: authored MDX content turned into typed static data at build
-time, and a Supabase (Postgres) layer for auth, the course catalog, and learner progress.
+time, and a Neon (Postgres) layer for auth, the course catalog, and learner progress - Neon
+Managed Better Auth plus the Neon Data API since release v1.1.0 (2026-10-25), which moved the
+site off Supabase. See the [[Changelog]] for that release.
 
 The wiki is organized by surface. Everything here is written against the current
 consolidated site, so it reflects how adroit.io is actually built today.

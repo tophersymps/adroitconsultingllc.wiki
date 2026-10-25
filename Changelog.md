@@ -10,6 +10,57 @@ History is listed newest first. Entries below are migrated from the repository R
 is live on adroit.io; the blog is Field Notes; the learning platform is The Atlas). For how
 the current code is organized, see [[Home]] and [[Architecture]].
 
+## Release v1.1.0 - Neon-Migration-R2-Hardening (2026-10-25)
+
+Tagged `v1.1.0` at commit `e12f102` (release `Neon-Migration-R2-Hardening`,
+`rel_c096ee68`), aggregating 23 builds. Production deployment 7316756715 reported success
+for that commit; the live site is https://adroit.io.
+
+This is the release that moved the application's data layer off Supabase. Accounts,
+sessions, the course catalog, learner progress and quiz results now run on Neon: the
+Supabase clients were replaced by Neon Managed Better Auth (sessions plus Data API JWTs)
+and the PostgREST-compatible Neon Data API, with the direct Postgres connection used only
+for privileged server-side writes (`quiz_attempt`, `quiz_run`, `completion_events`). Every
+RLS policy was ported to Neon and verified table by table against the old database - the
+isolation check now runs 119 assertions and confirms that a learner can read and write only
+their own progress, that anonymous callers get zero rows, and that write-deny guards hold.
+The three legacy Supabase keys remain on the Vercel project only as the rollback bridge
+documented in `docs/ROLLBACK-auth-migration.md` and are scheduled for removal on
+2026-11-22; the maintenance scripts that still read them (audio build, lesson-completion
+provisioning) were out of scope and will need porting before that date.
+
+On the auth surfaces, sign-up now provisions its `public."user"` row so progress writes
+work, verification and reset email deliver through Resend, and three defects from the R2
+review cycle were closed: an unverified sign-in returns the designed 403 rather than a
+generic 401 (the Neon SDK normalises `EMAIL_NOT_VERIFIED` to `email_not_confirmed`/422),
+the password-reset link completes end to end instead of dead-ending at 401, and a repeated
+submit can no longer send two verification emails (a 60-second per-address cooldown on
+resend plus a synchronous in-flight guard on the sign-in form). A reset link is valid for
+30 minutes and the reset page now requires a token, with explicit "link expired" states.
+
+The Atlas got both faster and more forgiving when signed in. Progress reads are batched
+instead of fanning out into 19 client requests, the 12 duplicate progress-summary fetches
+are gone, both card footers reserve height so the signed-in upgrade no longer reflows the
+row, and the loading state is the full progress indicator at 0% so prerendered and
+hydrated heights match. A signed-in `/atlas/[series]` page now degrades instead of
+returning 500 when the JWT bridge cannot resolve, and guests get an `aria-live`
+"temporarily unavailable" status when the anonymous token route is rate-limited instead of
+a silent empty view. Under the covers, `/api/progress/summary` answers 503 for a non-token
+select error instead of pretending the account is empty, and the admin gate logs a
+throttled degraded deny so a token-route lockout is no longer invisible.
+
+Security and build safety in the same release: privileged DB modules are server-only again,
+the client JWT cache is cleared on sign-out, `requireAdminApi()` answers 403 rather than
+500 on `DbTokenUnavailableError`, and the empty-`/atlas` SEO build guard now arms off the
+Neon catalogue env instead of the retired Supabase keys - the change that stops a Neon
+outage from publishing an empty, year-cached Atlas hub.
+
+Deploy note: this release has no migration step for operators - the RLS and schema
+migrations were applied to the Neon production branch during the migration build itself,
+and the isolation check was re-run against it. Auth-gated surfaces (signed-in progress, the
+admin console, certificates, exams) need an account and were not captured as screenshots in
+the delivery tip-sheet.
+
 ## Release v1.0.0 - Omni Content and Constellation Enhancement (2026-09-02)
 
 Tagged `v1.0.0` at commit `e51bdcc` (release `Omni-Content-and-Constellation-Enhancement`,
