@@ -10,6 +10,47 @@ History is listed newest first. Entries below are migrated from the repository R
 is live on adroit.io; the blog is Field Notes; the learning platform is The Atlas). For how
 the current code is organized, see [[Home]] and [[Architecture]].
 
+## Release v1.2.0 - Learn-UX-Exam-Naming (2026-10-26)
+
+Tagged `v1.2.0` at commit `60e36da` (release `Learn-UX-Exam-Naming`,
+`rel_fce9a518`), aggregating 19 builds. Production deployment 7336167985 reported success
+for that commit; the live site is https://adroit.io. The release changes how a Learn
+course presents itself to a learner; it changes nothing about what unlocks content.
+
+A lesson page now composes its body, practice questions, a single Sources block and
+prev/next navigation in that order. Sources on a lesson are GFM footnotes generated inside
+a renderer shared by five surfaces, so "citations last" needed a render-pipeline split
+rather than a layout tweak: the same document is rendered twice and filtered in opposite
+directions - one render drops the footnote section from the body, the other keeps only it.
+Citation numbering and back-references therefore stay identical, and the anchor offsets
+clear the floating audio bar (240px desktop, 296px on a phone, 96px when a lesson has no
+narration).
+
+Knowledge checks are no longer a separate section at the bottom of a series page. Each
+check is interleaved into the syllabus timeline as a milestone node between the last
+lesson of its range and the next lesson, marked Available on first view with zero progress,
+with one explanatory line under the list. There is no lesson gating: a check node never
+blocks the following lesson.
+
+Exam naming is now kind-aware. Every one of the 12 series declares `examKind` in its
+`series.json` - `course-completion` for the eight Adroit-authored courses,
+`certification-prep` for the four Salesforce certification courses. The build validates the
+field and refuses to emit a series without it. Every exam surface reads its wording from
+one label module: exam card, locked panel, exam page kicker and title, guest CTA,
+certificate and chronicle. A Tracks course can no longer describe itself as having a
+"Certification Prep Exam", and a grep test fails the build on any hardcoded label outside
+that module.
+
+The mark-complete control on a lesson moved into the floating audio bar as a `trailing`
+slot, sharing one progress hook and one write path with the hero control and carrying an
+accessible name that identifies the lesson. A series page also issues one
+`/api/progress/quiz/tiers` request instead of three, through a series-keyed module cache
+that is dropped when the identity changes.
+
+Known limitation: lesson-level UI (the Sources block and the audio-bar completion control)
+sits behind the course access lock, so the delivery report's screenshots cover public
+surfaces only.
+
 ## Release v1.1.0 - Neon-Migration-R2-Hardening (2026-10-25)
 
 Tagged `v1.1.0` at commit `e12f102` (release `Neon-Migration-R2-Hardening`,

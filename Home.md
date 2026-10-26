@@ -6,7 +6,9 @@ codebase that deploys [adroit.io](https://adroit.io) (repository
 built on two sources of truth: authored MDX content turned into typed static data at build
 time, and a Neon (Postgres) layer for auth, the course catalog, and learner progress - Neon
 Managed Better Auth plus the Neon Data API since release v1.1.0 (2026-10-25), which moved the
-site off Supabase. See the [[Changelog]] for that release.
+site off Supabase. The most recent release is v1.2.0 (2026-10-26), Learn-UX-Exam-Naming, which
+reorders a lesson page so sources come last, puts knowledge checks into the syllabus timeline,
+and makes exam naming kind-aware. See the [[Changelog]] for both releases.
 
 The wiki is organized by surface. Everything here is written against the current
 consolidated site, so it reflects how adroit.io is actually built today.
